@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Supplies Inventory System</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+background:#f5f5f5;
+padding:40px;
+display:flex;
+justify-content:center;
+min-height:100vh;
+}
+
+.container{
+
+width:950px;
+background:white;
+
+border-radius:20px;
+
+padding:35px;
+
+box-shadow:
+0 10px 30px rgba(0,0,0,.08);
+
+}
+
+.header{
+
+display:flex;
+justify-content:space-between;
+align-items:center;
+
+padding-bottom:20px;
+
+margin-bottom:30px;
+
+border-bottom:2px solid #eee;
+
+}
+
+.title{
+
+font-size:30px;
+font-weight:bold;
+color:#6b0f1a;
+
+}
+
+.subtitle{
+
+color:#777;
+font-size:14px;
+
+}
+
+.stats{
+
+display:flex;
+gap:20px;
+margin-bottom:25px;
+
+}
+
+.card{
+
+flex:1;
+
+padding:25px;
+
+border-radius:15px;
+
+background:
+linear-gradient(
+135deg,
+#6b0f1a,
+#8f1d2c
+);
+
+color:white;
+
+}
+
+.card h3{
+
+font-size:15px;
+margin-bottom:10px;
+
+}
+
+.card p{
+
+font-size:30px;
+font-weight:bold;
+
+}
+
+.inventory-box{
+
+padding:25px;
+
+background:#fafafa;
+
+border-radius:15px;
+
+border:1px solid #eee;
+
+margin-bottom:25px;
+
+}
+
+input{
+
+width:100%;
+
+padding:14px;
+
+margin-bottom:15px;
+
+border:1px solid #ddd;
+
+border-radius:10px;
+
+font-size:15px;
+
+}
+
+input:focus{
+
+outline:none;
+
+border-color:#6b0f1a;
+
+}
+
+.buttons{
+
+display:flex;
+
+justify-content:flex-end;
+
+gap:15px;
+
+}
+
+button{
+
+padding:12px 25px;
+
+border:none;
+
+border-radius:10px;
+
+cursor:pointer;
+
+font-weight:bold;
+
+transition:.3s;
+
+}
+
+.add{
+
+background:#6b0f1a;
+color:white;
+
+}
+
+.remove{
+
+background:white;
+
+color:#6b0f1a;
+
+border:2px solid #6b0f1a;
+
+}
+
+button:hover{
+
+transform:translateY(-2px);
+
+}
+
+#message{
+
+margin-bottom:25px;
+
+padding:15px;
+
+background:#fafafa;
+
+border-left:4px solid #6b0f1a;
+
+border-radius:8px;
+
+font-weight:500;
+
+}
+
+.section-title{
+
+font-size:20px;
+
+color:#6b0f1a;
+
+margin:25px 0 15px;
+
+}
+
+table{
+
+width:100%;
+
+border-collapse:collapse;
+
+margin-bottom:25px;
+
+overflow:hidden;
+
+border-radius:10px;
+
+}
+
+th{
+
+background:#6b0f1a;
+
+color:white;
+
+padding:14px;
+
+}
+
+td{
+
+padding:14px;
+
+text-align:center;
+
+border-bottom:1px solid #eee;
+
+}
+
+tr:hover{
+
+background:#faf5f6;
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+
+<div>
+
+<div class="title">
+
+School Supplies Inventory System
+
+</div>
+
+<div class="subtitle">
+
+Inventory Management Dashboard
+
+</div>
+
+</div>
+
+</div>
+
+<div class="stats">
+
+<div class="card">
+
+<h3>Total Products</h3>
+
+<p id="productCount">0</p>
+
+</div>
+
+<div class="card">
+
+<h3>Total Stocks</h3>
+
+<p id="stockCount">0</p>
+
+</div>
+
+</div>
+
+<div class="inventory-box">
+
+<input
+type="text"
+id="itemName"
+placeholder="Enter Item Name">
+
+<input
+type="number"
+id="quantity"
+placeholder="Enter Quantity">
+
+<div class="buttons">
+
+<button
+class="add"
+onclick="addStock()">
+
+Add Stock
+
+</button>
+
+<button
+class="remove"
+onclick="removeStock()">
+
+Remove Stock
+
+</button>
+
+</div>
+
+</div>
+
+<div id="message">
+
+Inventory system ready.
+
+</div>
+
+
+<div class="section-title">
+
+Inventory Record
+
+</div>
+
+<table id="inventoryTable">
+
+<thead>
+
+<tr>
+
+<th>#</th>
+<th>Item</th>
+<th>Quantity</th>
+
+</tr>
+
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+
+<div class="section-title">
+
+Transaction Log
+
+</div>
+
+<table id="logTable">
+
+<thead>
+
+<tr>
+
+<th>#</th>
+<th>Date</th>
+<th>Action</th>
+<th>Item</th>
+<th>Quantity</th>
+
+</tr>
+
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+</div>
+
+
+<script>
+
+let inventory=[];
+
+let transactionLog=[];
+
+
+/* Google Apps Script */
+
+const scriptURL=
+"https://script.google.com/macros/s/AKfycbySa094u1VrWAvMwfN315wywevMVr_obUpEtGsFt2U_e5pfVX5LJ3TlYA5gAcd62P43/exec";
+
+
+/* Anonymous Function */
+
+let recordTransaction=function(action,item,qty){
+
+transactionLog.push({
+
+date:new Date().toLocaleString(),
+action:action,
+item:item,
+quantity:qty
+
+});
+
+updateLog();
+
+}
+
+
+/* Send data to spreadsheet */
+
+function sendToSheet(action,item,qty){
+
+let formData=new FormData();
+
+formData.append(
+"action",
+action
+);
+
+formData.append(
+"item",
+item
+);
+
+formData.append(
+"quantity",
+qty
+);
+
+fetch(scriptURL,{
+
+method:"POST",
+body:formData
+
+})
+
+.then(response=>console.log("Saved"))
+
+.catch(error=>console.log(error));
+
+}
+
+
+/* Add Stock */
+
+function addStock(){
+
+let item=document.getElementById(
+"itemName"
+).value.trim();
+
+let qty=parseInt(
+document.getElementById(
+"quantity"
+).value
+);
+
+if(item===""||isNaN(qty)||qty<=0){
+
+showMessage(
+"Please enter valid data."
+);
+
+return;
+
+}
+
+let existing=inventory.find(
+
+product=>
+
+product.item.toLowerCase()===item.toLowerCase()
+
+);
+
+if(existing){
+
+existing.quantity+=qty;
+
+}else{
+
+inventory.push({
+
+item:item,
+quantity:qty
+
+});
+
+}
+
+recordTransaction(
+"Added",
+item,
+qty
+);
+
+sendToSheet(
+"Added",
+item,
+qty
+);
+
+updateInventory();
+
+clearInputs();
+
+showMessage(
+`${qty} ${item} added successfully`
+);
+
+}
+
+
+/* Remove Stock */
+
+function removeStock(){
+
+let item=document.getElementById(
+"itemName"
+).value.trim();
+
+let qty=parseInt(
+document.getElementById(
+"quantity"
+).value
+);
+
+let existing=inventory.find(
+
+product=>
+
+product.item.toLowerCase()===item.toLowerCase()
+
+);
+
+if(!existing){
+
+showMessage(
+"Item not found."
+);
+
+return;
+
+}
+
+if(existing.quantity<qty){
+
+showMessage(
+"Not enough stock."
+);
+
+return;
+
+}
+
+existing.quantity-=qty;
+
+recordTransaction(
+"Removed",
+item,
+qty
+);
+
+sendToSheet(
+"Removed",
+item,
+qty
+);
+
+updateInventory();
+
+clearInputs();
+
+showMessage(
+`${qty} ${item} removed successfully`
+);
+
+}
+
+
+/* Update Inventory */
+
+function updateInventory(){
+
+let tbody=document.querySelector(
+"#inventoryTable tbody"
+);
+
+tbody.innerHTML="";
+
+let totalStock=0;
+
+inventory.forEach(function(item,index){
+
+totalStock+=item.quantity;
+
+tbody.innerHTML+=`
+
+<tr>
+<td>${index+1}</td>
+<td>${item.item}</td>
+<td>${item.quantity}</td>
+</tr>
+
+`;
+
+});
+
+document.getElementById(
+"productCount"
+).innerHTML=
+inventory.length;
+
+document.getElementById(
+"stockCount"
+).innerHTML=
+totalStock;
+
+}
+
+
+/* Update Log */
+
+function updateLog(){
+
+let tbody=document.querySelector(
+"#logTable tbody"
+);
+
+tbody.innerHTML="";
+
+transactionLog.forEach(function(log,index){
+
+tbody.innerHTML+=`
+
+<tr>
+<td>${index+1}</td>
+<td>${log.date}</td>
+<td>${log.action}</td>
+<td>${log.item}</td>
+<td>${log.quantity}</td>
+</tr>
+
+`;
+
+});
+
+}
+
+function clearInputs(){
+
+document.getElementById(
+"itemName"
+).value="";
+
+document.getElementById(
+"quantity"
+).value="";
+
+}
+
+function showMessage(message){
+
+document.getElementById(
+"message"
+).innerHTML=
+message;
+
+}
+
+</script>
+
+</body>
+</html>
